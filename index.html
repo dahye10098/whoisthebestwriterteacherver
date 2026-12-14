@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>복면작가 - 교사 전용 페이지</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .center { text-align: center; }
+    .hidden { display: none !important; }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    .gold { color: #fbbf24; }
+    .sky { color: #38bdf8; }
+    .green { color: #34d399; }
+    .sub { color: #94a3b8; font-size: 14px; margin-bottom: 14px; line-height: 1.5; }
+    input {
+      width: 100%; padding: 12px; margin-bottom: 10px;
+      background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+      color: #fff; font-size: 15px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    button {
+      cursor: pointer; border: none; border-radius: 8px;
+      padding: 12px 16px; font-weight: bold; font-size: 14px;
+    }
+    .btn-gold { background: #f59e0b; color: #0f172a; width: 100%; font-size: 16px; }
+    .btn-sky { background: #0284c7; color: #fff; width: 100%; }
+    .btn-sub { background: #334155; color: #fff; padding: 8px 12px; font-size: 13px; }
+    .btn-red { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 12px; }
+    .phase-btn {
+      padding: 16px 12px; border: 2px solid #334155; background: #0f172a;
+      color: #cbd5e1; text-align: center; border-radius: 10px; font-size: 15px;
+    }
+    .phase-btn.active {
+      border-color: #fbbf24; background: #451a03; color: #fde68a;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { display: inline-block; background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; }
+    .item-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .content-box { background: #1e293b; padding: 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; margin-top: 8px; font-size: 14px; color: #e2e8f0; }
+    .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #475569; }
+    .msg { color: #f87171; font-size: 14px; margin-top: 10px; font-weight: bold; }
+    .viewer-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .viewer-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .viewer-stage { width: 100%; height: 80vh; overflow: auto; display: flex; align-items: center; justify-content: center; }
+    .viewer-stage img { transition: transform 0.15s ease; max-width: 92vw; max-height: 78vh; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 교사 시작 화면 (새 방 개설 또는 기존 방 입장) -->
+    <div id="loginView" class="card center" style="max-width: 480px; margin: 40px auto; padding: 36px 24px;">
+      <svg width="88" height="64" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto 12px auto; display: block;">
+        <circle cx="70" cy="48" r="44" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+        <path d="M26 42 C36 26, 56 26, 70 34 C84 26, 104 26, 114 42 C110 62, 92 70, 70 60 C48 70, 30 62, 26 42 Z" fill="#fbbf24" />
+        <ellipse cx="50" cy="45" rx="11" ry="6" fill="#0f172a"/>
+        <ellipse cx="90" cy="45" rx="11" ry="6" fill="#0f172a"/>
+      </svg>
+      <span class="badge" style="margin-bottom: 8px;">TEACHER VERSION</span>
+      <h1 class="gold" style="font-size: 28px;">복면작가 교사용 컨트롤러</h1>
+      <p class="sub">새 무대 코드를 입력해 방을 개설하거나,<br />진행 중인 무대 코드를 입력해 접속하세요.</p>
+
+      <input id="roomCodeInput" type="text" maxlength="12" placeholder="무대 코드 입력 (예: 103A)" style="text-align:center; font-size:22px; font-weight:bold; text-transform:uppercase;" />
+      <button type="button" id="openRoomBtn" class="btn-gold">교사용 무대 열기</button>
+      <p id="loginMsg" class="msg"></p>
+    </div>
+
+    <!-- 교사 대시보드 -->
+    <div id="dashView" class="hidden">
+      <div class="card row">
+        <div>
+          <span class="badge">TEACHER CONTROL</span>
+          <h2 style="margin-top:8px;">무대 입장 코드: <span id="dashRoomCode" class="gold">-</span></h2>
+          <div class="sub" style="margin:0;">학생 접속 주소: <b class="sky">https://dahye10098.github.io/whoisthebestwriter/</b></div>
+        </div>
+        <div>
+          <button type="button" id="refreshBtn" class="btn-sub">새로고침</button>
+          <button type="button" id="exitBtn" class="btn-sub">다른 무대 열기</button>
+        </div>
+      </div>
+
+      <!-- 진행 단계 컨트롤 -->
+      <div class="card">
+        <h3 class="gold">무대 진행 단계 제어</h3>
+        <p class="sub">버튼을 누르면 학생 화면이 3초 이내에 자동으로 해당 단계로 이동합니다.</p>
+        <div class="grid3">
+          <button type="button" id="pBtn1" class="phase-btn">1단계: 글 출품하기</button>
+          <button type="button" id="pBtn2" class="phase-btn">2단계: 블라인드 심사</button>
+          <button type="button" id="pBtn3" class="phase-btn">3단계: 복면 해제 (TOP 5)</button>
+        </div>
+      </div>
+
+      <!-- 대회 정보 및 심사 기준 설정 -->
+      <div class="card">
+        <h3 class="sky">대회 주제 및 심사 기준 설정</h3>
+        <div class="grid2">
+          <div>
+            <label class="sub" style="display:block; margin-bottom:4px;">대회 제목</label>
+            <input id="setTitle" placeholder="예: 우리 반 복면작가 선발대회" />
+          </div>
+          <div>
+            <label class="sub" style="display:block; margin-bottom:4px;">글쓰기 주제</label>
+            <input id="setTopic" placeholder="예: 나에게 가장 소중한 기억" />
+          </div>
+        </div>
+        <label class="sub" style="display:block; margin-bottom:4px;">심사 기준 (3가지)</label>
+        <div class="grid3">
+          <input id="crit1" placeholder="기준 1 (예: 주제 전달력)" />
+          <input id="crit2" placeholder="기준 2 (예: 표현의 참신함)" />
+          <input id="crit3" placeholder="기준 3 (예: 공감과 감동)" />
+        </div>
+        <button type="button" id="saveSettingsBtn" class="btn-sky">설정 저장하기</button>
+      </div>
+
+      <!-- 실시간 순위 및 집계 -->
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <h3 class="gold" style="margin:0;">실시간 심사 집계 및 전체 순위</h3>
+          <span id="evalCountBadge" class="badge">총 심사 참여: 0건</span>
+        </div>
+        <p class="sub">학생 화면 3단계에는 상위 5명만 공개되며, 교사 화면에서는 전체 순위를 확인할 수 있습니다.</p>
+        <div id="teacherRankList"></div>
+      </div>
+
+      <!-- 출품작 목록 및 관리 -->
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <h3 class="green" style="margin:0;">출품작 실시간 현황 및 실제 작성자</h3>
+          <span id="workCountBadge" class="badge">출품작: 0편</span>
+        </div>
+        <div id="teacherWorkList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이미지 확대/축소 뷰어 -->
+  <div id="imgViewer" class="viewer-overlay hidden">
+    <div class="viewer-bar">
+      <button type="button" id="zoomOutBtn" class="btn-sub">축소 (-)</button>
+      <button type="button" id="zoomResetBtn" class="btn-sub">원래 크기</button>
+      <button type="button" id="zoomInBtn" class="btn-sub">확대 (+)</button>
+      <button type="button" id="closeViewerBtn" class="btn-sub" style="background:#dc2626;">닫기</button>
+    </div>
+    <div class="viewer-stage">
+      <img id="viewerImg" src="" alt="확대 이미지" />
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbw0gensqXdsU70-JA7oZd13i2_xJgIXnAl87zFCoJLk8qjXtEUSMvWdlj7r9ehJmtu7Og/exec";
+    const MASKS = ["황금 가면", "신비한 달빛", "불타는 열정", "고독한 천재", "우주최강 펜촉", "새벽감성 올빼미", "전설의 만년필", "은하수 이야기꾼", "상상력 대마왕", "비밀의 도서관장"];
+
+    let roomId = "";
+    let dataCache = null;
+    let pollTimer = null;
+    let zoomLevel = 1;
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = text;
+      return el;
+    }
+
+    function openViewer(src) {
+      if (!src) return;
+      zoomLevel = 1;
+      const vImg = byId("viewerImg");
+      vImg.src = src;
+      vImg.style.transform = "scale(1)";
+      byId("imgViewer").classList.remove("hidden");
+    }
+
+    function applyZoom(delta) {
+      if (delta === 0) zoomLevel = 1;
+      else zoomLevel = Math.min(4, Math.max(0.5, zoomLevel + delta));
+      byId("viewerImg").style.transform = "scale(" + zoomLevel + ")";
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(function() {
+        if (roomId) loadRoom(false, true);
+      }, 4000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    async function openRoom() {
+      const code = byId("roomCodeInput").value.trim().toUpperCase();
+      if (!code) {
+        byId("loginMsg").textContent = "무대 코드를 입력해 주세요.";
+        return;
+      }
+      roomId = code;
+      byId("loginMsg").textContent = "무대 정보를 확인하는 중...";
+
+      try {
+        const res = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now());
+        const json = await res.json();
+
+        if (!json || json.status !== "ok") {
+          byId("loginMsg").textContent = "새 무대를 개설하는 중...";
+          const createRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveSettings",
+              roomId: roomId,
+              settings: {
+                title: "우리 반 복면작가 선발대회",
+                topic: "자유 주제",
+                phase: 1,
+                criteria: ["주제 전달력", "표현의 참신함", "공감과 감동"]
+              }
+            })
+          });
+          const createJson = await createRes.json();
+          if (!createJson || createJson.status !== "ok") {
+            byId("loginMsg").textContent = "무대 개설 실패: " + ((createJson && createJson.message) || "오류");
+            return;
+          }
+        }
+
+        await loadRoom(true, false);
+      } catch (e) {
+        byId("loginMsg").textContent = "통신 오류: " + e.message;
+      }
+    }
+
+    async function loadRoom(first, silent) {
+      if (!roomId) return;
+      try {
+        const res = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now());
+        const json = await res.json();
+        if (!json || json.status !== "ok") {
+          if (!silent) byId("loginMsg").textContent = "무대를 불러오지 못했습니다.";
+          return;
+        }
+        dataCache = json;
+        if (first) {
+          byId("loginMsg").textContent = "";
+          byId("loginView").classList.add("hidden");
+          byId("dashView").classList.remove("hidden");
+          fillSettingsForm();
+          startPolling();
+        }
+        renderDashboard();
+      } catch (e) {
+        if (!silent) byId("loginMsg").textContent = "연결 오류: " + e.message;
+      }
+    }
+
+    function fillSettingsForm() {
+      const st = dataCache.settings || {};
+      const cr = st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"];
+      byId("setTitle").value = st.title || "";
+      byId("setTopic").value = st.topic || "";
+      byId("crit1").value = cr[0] || "";
+      byId("crit2").value = cr[1] || "";
+      byId("crit3").value = cr[2] || "";
+    }
+
+    async function updateSettings(newPhase) {
+      const st = dataCache.settings || {};
+      const phaseVal = newPhase !== undefined ? newPhase : Number(st.phase || 1);
+      const criteria = [
+        byId("crit1").value.trim() || "주제 전달력",
+        byId("crit2").value.trim() || "표현의 참신함",
+        byId("crit3").value.trim() || "공감과 감동"
+      ];
+      const payload = {
+        action: "saveSettings",
+        roomId: roomId,
+        settings: {
+          title: byId("setTitle").value.trim() || "우리 반 복면작가 선발대회",
+          topic: byId("setTopic").value.trim() || "자유 주제",
+          phase: phaseVal,
+          criteria: criteria
+        }
+      };
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === "ok") {
+          if (newPhase !== undefined) {
+            alert(phaseVal + "단계로 전환되었습니다! 학생 화면도 자동으로 바뀝니다.");
+          } else {
+            alert("대회 설정이 저장되었습니다.");
+          }
+          await loadRoom(false, false);
+        } else {
+          alert("저장 실패: " + (json.message || "오류"));
+        }
+      } catch (e) {
+        alert("통신 오류: " + e.message);
+      }
+    }
+
+    async function deleteWork(workId, title) {
+      if (!confirm("'" + title + "' 작품을 정말 삭제하시겠습니까?")) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteWork", roomId: roomId, workId: workId })
+        });
+        const json = await res.json();
+        if (json.status === "ok") {
+          await loadRoom(false, false);
+        } else {
+          alert("삭제 실패: " + (json.message || "오류"));
+        }
+      } catch (e) {
+        alert("통신 오류: " + e.message);
+      }
+    }
+
+    function renderDashboard() {
+      const st = dataCache.settings || {};
+      const works = dataCache.works || [];
+      const evals = dataCache.evaluations || [];
+      const phase = Number(st.phase || 1);
+
+      byId("dashRoomCode").textContent = roomId;
+      byId("workCountBadge").textContent = "출품작: " + works.length + "편";
+      byId("evalCountBadge").textContent = "총 심사 참여: " + evals.length + "건";
+
+      [1, 2, 3].forEach(function(p) {
+        byId("pBtn" + p).classList.toggle("active", phase === p);
+      });
+
+      const rankBox = byId("teacherRankList");
+      rankBox.innerHTML = "";
+      if (!works.length) {
+        rankBox.appendChild(makeEl("div", "sub center", "아직 출품된 작품이 없습니다."));
+      } else {
+        const ranked = works.map(function(w) {
+          const we = evals.filter(function(e) { return e.workId === w.id; });
+          let sum = 0;
+          const sm = {};
+          we.forEach(function(e) {
+            Object.values(e.scores || {}).forEach(function(v) { sum += Number(v) || 0; });
+            (e.stickers || []).forEach(function(s) { sm[s] = (sm[s] || 0) + 1; });
+          });
+          return Object.assign({}, w, { sum: sum, cnt: we.length, sm: sm });
+        }).sort(function(a, b) { return b.sum - a.sum; });
+
+        ranked.forEach(function(w, idx) {
+          const box = makeEl("div", "item-box");
+          if (idx < 5) {
+            box.style.borderColor = "#f59e0b";
+          }
+          const topLabel = idx < 5 ? "[TOP 5 공개] " : "[비공개] ";
+          const headText = topLabel + (idx + 1) + "위 - " + w.grade + "학년 " + w.classNum + "반 " + w.studentNum + "번 " + w.author + " : " + w.title + " (총점 " + w.sum + "점 / " + w.cnt + "명 심사)";
+          const head = makeEl("div", idx < 5 ? "gold" : "", headText);
+          head.style.fontWeight = "bold";
+          box.appendChild(head);
+
+          const stkWrap = makeEl("div");
+          stkWrap.style.marginTop = "6px";
+          Object.entries(w.sm).forEach(function(entry) {
+            const b = makeEl("span", "badge", entry[0] + " x" + entry[1]);
+            b.style.marginRight = "4px";
+            stkWrap.appendChild(b);
+          });
+          box.appendChild(stkWrap);
+          rankBox.appendChild(box);
+        });
+      }
+
+      const workBox = byId("teacherWorkList");
+      workBox.innerHTML = "";
+      if (!works.length) {
+        workBox.appendChild(makeEl("div", "sub center", "아직 출품된 작품이 없습니다."));
+      } else {
+        works.forEach(function(w, idx) {
+          const box = makeEl("div", "item-box");
+          const topRow = makeEl("div", "row");
+
+          const info = makeEl("div");
+          const maskName = MASKS[idx % MASKS.length];
+          info.appendChild(makeEl("span", "badge", "복면작가 " + (idx + 1) + "호 (" + maskName + ")"));
+          const who = makeEl("span", "green", "  작성자: " + w.grade + "학년 " + w.classNum + "반 " + w.studentNum + "번 " + w.author);
+          who.style.fontWeight = "bold";
+          who.style.fontSize = "13px";
+          info.appendChild(who);
+          topRow.appendChild(info);
+
+          const delBtn = makeEl("button", "btn-red", "삭제");
+          delBtn.type = "button";
+          delBtn.addEventListener("click", function() { deleteWork(w.id, w.title); });
+          topRow.appendChild(delBtn);
+
+          box.appendChild(topRow);
+
+          const titleEl = makeEl("h3", "", w.title);
+          titleEl.style.marginTop = "8px";
+          box.appendChild(titleEl);
+
+          if (w.imageData) {
+            const img = makeEl("img", "thumb-img");
+            img.src = w.imageData;
+            img.alt = "작품 사진";
+            img.addEventListener("click", function() { openViewer(w.imageData); });
+            box.appendChild(img);
+          }
+
+          if (w.content) {
+            box.appendChild(makeEl("div", "content-box", w.content));
+          }
+
+          workBox.appendChild(box);
+        });
+      }
+    }
+
+    byId("openRoomBtn").addEventListener("click", openRoom);
+    byId("roomCodeInput").addEventListener("keyup", function(e) { if (e.key === "Enter") openRoom(); });
+    byId("refreshBtn").addEventListener("click", function() { loadRoom(false, false); });
+    byId("exitBtn").addEventListener("click", function() {
+      stopPolling();
+      roomId = "";
+      dataCache = null;
+      byId("dashView").classList.add("hidden");
+      byId("loginView").classList.remove("hidden");
+    });
+
+    byId("pBtn1").addEventListener("click", function() { updateSettings(1); });
+    byId("pBtn2").addEventListener("click", function() { updateSettings(2); });
+    byId("pBtn3").addEventListener("click", function() { updateSettings(3); });
+    byId("saveSettingsBtn").addEventListener("click", function() { updateSettings(); });
+
+    byId("zoomInBtn").addEventListener("click", function() { applyZoom(0.3); });
+    byId("zoomOutBtn").addEventListener("click", function() { applyZoom(-0.3); });
+    byId("zoomResetBtn").addEventListener("click", function() { applyZoom(0); });
+    byId("closeViewerBtn").addEventListener("click", function() { byId("imgViewer").classList.add("hidden"); });
+  </script>
+</body>
+</html>
