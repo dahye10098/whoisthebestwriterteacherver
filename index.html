@@ -21,15 +21,15 @@
       background: #0f172a; border: 1px solid #475569; border-radius: 8px;
       color: #fff; font-size: 15px;
     }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
     button {
       cursor: pointer; border: none; border-radius: 8px;
       padding: 12px 16px; font-weight: bold; font-size: 14px;
     }
-    .btn-gold { background: #f59e0b; color: #0f172a; width: 100%; font-size: 16px; }
-    .btn-sky { background: #0284c7; color: #fff; width: 100%; }
+    .btn-gold { background: #f59e0b; color: #0f172a; width: 100%; font-size: 15px; }
+    .btn-sky { background: #0284c7; color: #fff; width: 100%; font-size: 15px; }
     .btn-sub { background: #334155; color: #fff; padding: 8px 12px; font-size: 13px; }
     .btn-red { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 12px; }
     .phase-btn {
@@ -44,7 +44,7 @@
     .item-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
     .content-box { background: #1e293b; padding: 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; margin-top: 8px; font-size: 14px; color: #e2e8f0; }
     .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #475569; }
-    .msg { color: #f87171; font-size: 14px; margin-top: 10px; font-weight: bold; }
+    .msg { color: #f87171; font-size: 13px; margin-top: 10px; font-weight: bold; }
     .viewer-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -56,21 +56,57 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- 교사 시작 화면 (새 방 개설 또는 기존 방 입장) -->
-    <div id="loginView" class="card center" style="max-width: 480px; margin: 40px auto; padding: 36px 24px;">
-      <svg width="88" height="64" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto 12px auto; display: block;">
-        <circle cx="70" cy="48" r="44" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
-        <path d="M26 42 C36 26, 56 26, 70 34 C84 26, 104 26, 114 42 C110 62, 92 70, 70 60 C48 70, 30 62, 26 42 Z" fill="#fbbf24" />
-        <ellipse cx="50" cy="45" rx="11" ry="6" fill="#0f172a"/>
-        <ellipse cx="90" cy="45" rx="11" ry="6" fill="#0f172a"/>
-      </svg>
-      <span class="badge" style="margin-bottom: 8px;">TEACHER VERSION</span>
-      <h1 class="gold" style="font-size: 28px;">복면작가 교사용 컨트롤러</h1>
-      <p class="sub">새 무대 코드를 입력해 방을 개설하거나,<br />진행 중인 무대 코드를 입력해 접속하세요.</p>
+    <!-- 교사 시작 화면: 새 무대 생성 / 기존 무대 입장 분리 -->
+    <div id="loginView" style="margin-top: 24px;">
+      <div class="card center" style="padding: 28px 20px;">
+        <svg width="80" height="58" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto 10px auto; display: block;">
+          <circle cx="70" cy="48" r="44" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+          <path d="M26 42 C36 26, 56 26, 70 34 C84 26, 104 26, 114 42 C110 62, 92 70, 70 60 C48 70, 30 62, 26 42 Z" fill="#fbbf24" />
+          <ellipse cx="50" cy="45" rx="11" ry="6" fill="#0f172a"/>
+          <ellipse cx="90" cy="45" rx="11" ry="6" fill="#0f172a"/>
+        </svg>
+        <span class="badge" style="margin-bottom: 6px;">TEACHER VERSION</span>
+        <h1 class="gold" style="font-size: 28px;">복면작가 교사용 컨트롤러</h1>
+        <p class="sub" style="margin-bottom: 0;">새로운 수업 무대를 개설하거나, 이미 만들어진 무대에 다시 입장하세요.</p>
+      </div>
 
-      <input id="roomCodeInput" type="text" maxlength="12" placeholder="무대 코드 입력 (예: 103A)" style="text-align:center; font-size:22px; font-weight:bold; text-transform:uppercase;" />
-      <button type="button" id="openRoomBtn" class="btn-gold">교사용 무대 열기</button>
-      <p id="loginMsg" class="msg"></p>
+      <div class="grid2">
+        <!-- 1. 새로 생성하는 부분 -->
+        <div class="card" style="border-top: 4px solid #f59e0b;">
+          <span class="badge" style="background:#451a03; color:#fde68a; margin-bottom:8px;">NEW STAGE</span>
+          <h2 class="gold">새 무대 개설하기</h2>
+          <p class="sub">학생들에게 안내할 새 코드와 대회 주제를 입력해 방을 만듭니다.</p>
+
+          <label class="sub" style="display:block; margin-bottom:4px;">새 무대 입장 코드 (영문/숫자)</label>
+          <input id="newRoomCode" type="text" maxlength="12" placeholder="예: 103A" style="font-weight:bold; text-transform:uppercase;" />
+
+          <label class="sub" style="display:block; margin-bottom:4px;">대회 제목</label>
+          <input id="newRoomTitle" type="text" placeholder="예: 1학년 3반 복면작가 선발대회" />
+
+          <label class="sub" style="display:block; margin-bottom:4px;">글쓰기 주제</label>
+          <input id="newRoomTopic" type="text" placeholder="예: 나에게 가장 소중한 기억" />
+
+          <button type="button" id="createRoomBtn" class="btn-gold">새 무대 개설하고 입장하기</button>
+          <p id="createMsg" class="msg"></p>
+        </div>
+
+        <!-- 2. 기존 무대 들어가는 부분 -->
+        <div class="card" style="border-top: 4px solid #0284c7; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span class="badge" style="background:#0c4a6e; color:#bae6fd; margin-bottom:8px;">EXISTING STAGE</span>
+            <h2 class="sky">기존 무대 이어서 들어가기</h2>
+            <p class="sub">이미 만들어 둔 무대 코드를 입력하면 출품작과 심사 현황을 그대로 불러옵니다.</p>
+
+            <label class="sub" style="display:block; margin-bottom:4px;">기존 무대 코드</label>
+            <input id="joinRoomCode" type="text" maxlength="12" placeholder="예: 103A" style="text-align:center; font-size:22px; font-weight:bold; text-transform:uppercase; padding:16px;" />
+          </div>
+
+          <div>
+            <button type="button" id="joinRoomBtn" class="btn-sky">기존 무대 입장하기</button>
+            <p id="joinMsg" class="msg"></p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- 교사 대시보드 -->
@@ -83,7 +119,7 @@
         </div>
         <div>
           <button type="button" id="refreshBtn" class="btn-sub">새로고침</button>
-          <button type="button" id="exitBtn" class="btn-sub">다른 무대 열기</button>
+          <button type="button" id="exitBtn" class="btn-sub">처음 화면으로</button>
         </div>
       </div>
 
@@ -100,7 +136,7 @@
 
       <!-- 대회 정보 및 심사 기준 설정 -->
       <div class="card">
-        <h3 class="sky">대회 주제 및 심사 기준 설정</h3>
+        <h3 class="sky">대회 주제 및 심사 기준 수정</h3>
         <div class="grid2">
           <div>
             <label class="sub" style="display:block; margin-bottom:4px;">대회 제목</label>
@@ -203,60 +239,97 @@
       }
     }
 
-    async function openRoom() {
-      const code = byId("roomCodeInput").value.trim().toUpperCase();
+    // 1. 새 무대 개설하기
+    async function createNewRoom() {
+      const code = byId("newRoomCode").value.trim().toUpperCase();
+      const title = byId("newRoomTitle").value.trim() || "우리 반 복면작가 선발대회";
+      const topic = byId("newRoomTopic").value.trim() || "자유 주제";
+
+      byId("createMsg").textContent = "";
+      byId("joinMsg").textContent = "";
+
       if (!code) {
-        byId("loginMsg").textContent = "무대 코드를 입력해 주세요.";
+        byId("createMsg").textContent = "새로 만들 무대 코드를 입력해 주세요.";
         return;
       }
-      roomId = code;
-      byId("loginMsg").textContent = "무대 정보를 확인하는 중...";
+
+      byId("createMsg").style.color = "#fbbf24";
+      byId("createMsg").textContent = "새 무대를 생성하는 중...";
 
       try {
-        const res = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now());
-        const json = await res.json();
-
-        if (!json || json.status !== "ok") {
-          byId("loginMsg").textContent = "새 무대를 개설하는 중...";
-          const createRes = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "saveSettings",
-              roomId: roomId,
-              settings: {
-                title: "우리 반 복면작가 선발대회",
-                topic: "자유 주제",
-                phase: 1,
-                criteria: ["주제 전달력", "표현의 참신함", "공감과 감동"]
-              }
-            })
-          });
-          const createJson = await createRes.json();
-          if (!createJson || createJson.status !== "ok") {
-            byId("loginMsg").textContent = "무대 개설 실패: " + ((createJson && createJson.message) || "오류");
+        // 이미 존재하는 코드인지 먼저 확인
+        const checkRes = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(code) + "&t=" + Date.now());
+        const checkJson = await checkRes.json();
+        if (checkJson && checkJson.status === "ok") {
+          const ok = confirm("'" + code + "' 코드는 이미 존재하는 무대입니다. 기존 데이터를 유지한 채 설정만 덮어쓰고 입장할까요?");
+          if (!ok) {
+            byId("createMsg").textContent = "";
             return;
           }
         }
 
-        await loadRoom(true, false);
+        const createRes = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveSettings",
+            roomId: code,
+            settings: {
+              title: title,
+              topic: topic,
+              phase: 1,
+              criteria: ["주제 전달력", "표현의 참신함", "공감과 감동"]
+            }
+          })
+        });
+        const createJson = await createRes.json();
+        if (!createJson || createJson.status !== "ok") {
+          byId("createMsg").style.color = "#f87171";
+          byId("createMsg").textContent = "무대 개설 실패: " + ((createJson && createJson.message) || "오류");
+          return;
+        }
+
+        roomId = code;
+        byId("createMsg").textContent = "";
+        await loadRoom(true, false, "createMsg");
       } catch (e) {
-        byId("loginMsg").textContent = "통신 오류: " + e.message;
+        byId("createMsg").style.color = "#f87171";
+        byId("createMsg").textContent = "통신 오류: " + e.message;
       }
     }
 
-    async function loadRoom(first, silent) {
+    // 2. 기존 무대 들어가기
+    async function joinExistingRoom() {
+      const code = byId("joinRoomCode").value.trim().toUpperCase();
+      byId("createMsg").textContent = "";
+      byId("joinMsg").textContent = "";
+
+      if (!code) {
+        byId("joinMsg").textContent = "입장할 기존 무대 코드를 입력해 주세요.";
+        return;
+      }
+
+      byId("joinMsg").style.color = "#38bdf8";
+      byId("joinMsg").textContent = "무대 데이터를 불러오는 중...";
+      roomId = code;
+      await loadRoom(true, false, "joinMsg");
+    }
+
+    async function loadRoom(first, silent, msgElId) {
       if (!roomId) return;
       try {
         const res = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now());
         const json = await res.json();
         if (!json || json.status !== "ok") {
-          if (!silent) byId("loginMsg").textContent = "무대를 불러오지 못했습니다.";
+          if (!silent && msgElId) {
+            byId(msgElId).style.color = "#f87171";
+            byId(msgElId).textContent = "존재하지 않는 무대 코드입니다. 왼쪽에서 새 무대를 먼저 개설해 주세요.";
+          }
           return;
         }
         dataCache = json;
         if (first) {
-          byId("loginMsg").textContent = "";
+          if (msgElId) byId(msgElId).textContent = "";
           byId("loginView").classList.add("hidden");
           byId("dashView").classList.remove("hidden");
           fillSettingsForm();
@@ -264,7 +337,10 @@
         }
         renderDashboard();
       } catch (e) {
-        if (!silent) byId("loginMsg").textContent = "연결 오류: " + e.message;
+        if (!silent && msgElId) {
+          byId(msgElId).style.color = "#f87171";
+          byId(msgElId).textContent = "연결 오류: " + e.message;
+        }
       }
     }
 
@@ -436,8 +512,10 @@
       }
     }
 
-    byId("openRoomBtn").addEventListener("click", openRoom);
-    byId("roomCodeInput").addEventListener("keyup", function(e) { if (e.key === "Enter") openRoom(); });
+    byId("createRoomBtn").addEventListener("click", createNewRoom);
+    byId("joinRoomBtn").addEventListener("click", joinExistingRoom);
+    byId("joinRoomCode").addEventListener("keyup", function(e) { if (e.key === "Enter") joinExistingRoom(); });
+
     byId("refreshBtn").addEventListener("click", function() { loadRoom(false, false); });
     byId("exitBtn").addEventListener("click", function() {
       stopPolling();
