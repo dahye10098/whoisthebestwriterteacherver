@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .wrap { max-width: 960px; margin: 0 auto; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
     .center { text-align: center; }
     .hidden { display: none !important; }
@@ -15,6 +15,7 @@
     .gold { color: #fbbf24; }
     .sky { color: #38bdf8; }
     .green { color: #34d399; }
+    .purple { color: #c084fc; }
     .sub { color: #94a3b8; font-size: 14px; margin-bottom: 14px; line-height: 1.5; }
     input {
       width: 100%; padding: 12px; margin-bottom: 10px;
@@ -23,7 +24,8 @@
     }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 680px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid2, .grid3, .grid4 { grid-template-columns: 1fr; } }
     button {
       cursor: pointer; border: none; border-radius: 8px;
       padding: 12px 16px; font-weight: bold; font-size: 14px;
@@ -41,10 +43,18 @@
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { display: inline-block; background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; }
+    .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-num { font-size: 24px; font-weight: bold; margin-top: 4px; }
     .item-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
     .content-box { background: #1e293b; padding: 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; margin-top: 8px; font-size: 14px; color: #e2e8f0; }
     .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #475569; }
     .msg { color: #f87171; font-size: 13px; margin-top: 10px; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; }
+    th { background: #0f172a; color: #94a3b8; font-weight: bold; }
+    td { background: #162032; }
+    .bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: #34d399; transition: width 0.3s ease; }
     .viewer-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -134,6 +144,49 @@
         </div>
       </div>
 
+      <!-- 참가자 제출 및 평가 완료 현황 섹션 -->
+      <div class="card" style="border-top: 4px solid #34d399;">
+        <div class="row" style="margin-bottom:10px;">
+          <h3 class="green" style="margin:0;">참가자 제출 및 심사 완료 현황</h3>
+          <span class="badge" style="background:#064e3b; color:#6ee7b7;">4초마다 자동 갱신</span>
+        </div>
+        <p class="sub">출품한 학생 명단과 각 작품에 몇 명이 심사를 마쳤는지 실시간으로 확인합니다.</p>
+
+        <!-- 4칸 요약 지표 -->
+        <div class="grid4" style="margin-bottom: 16px;">
+          <div class="stat-box">
+            <div style="font-size:12px; color:#94a3b8;">출품 완료 작품</div>
+            <div id="statWorks" class="stat-num gold">0편</div>
+          </div>
+          <div class="stat-box">
+            <div style="font-size:12px; color:#94a3b8;">총 접수된 평가</div>
+            <div id="statEvals" class="stat-num sky">0건</div>
+          </div>
+          <div class="stat-box">
+            <div style="font-size:12px; color:#94a3b8;">작품당 평균 심사</div>
+            <div id="statAvg" class="stat-num green">0.0명</div>
+          </div>
+          <div class="stat-box">
+            <div style="font-size:12px; color:#94a3b8;">전체 심사 진행률</div>
+            <div id="statRate" class="stat-num purple">0%</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <!-- 왼쪽: 제출 완료 명단 (출석부 대조용) -->
+          <div>
+            <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:14px;">제출 완료 학생 명단 (학년-반-번호순)</h4>
+            <div id="submitterTableWrap"></div>
+          </div>
+
+          <!-- 오른쪽: 작품별 심사 진행 현황 -->
+          <div>
+            <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:14px;">작품별 심사 완료 인원 현황</h4>
+            <div id="evalStatusList"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 대회 정보 및 심사 기준 설정 -->
       <div class="card">
         <h3 class="sky">대회 주제 및 심사 기준 수정</h3>
@@ -169,7 +222,7 @@
       <!-- 출품작 목록 및 관리 -->
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
-          <h3 class="green" style="margin:0;">출품작 실시간 현황 및 실제 작성자</h3>
+          <h3 class="green" style="margin:0;">출품작 본문 및 사진 관리</h3>
           <span id="workCountBadge" class="badge">출품작: 0편</span>
         </div>
         <div id="teacherWorkList"></div>
@@ -239,7 +292,6 @@
       }
     }
 
-    // 1. 새 무대 개설하기
     async function createNewRoom() {
       const code = byId("newRoomCode").value.trim().toUpperCase();
       const title = byId("newRoomTitle").value.trim() || "우리 반 복면작가 선발대회";
@@ -257,7 +309,6 @@
       byId("createMsg").textContent = "새 무대를 생성하는 중...";
 
       try {
-        // 이미 존재하는 코드인지 먼저 확인
         const checkRes = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(code) + "&t=" + Date.now());
         const checkJson = await checkRes.json();
         if (checkJson && checkJson.status === "ok") {
@@ -298,7 +349,6 @@
       }
     }
 
-    // 2. 기존 무대 들어가기
     async function joinExistingRoom() {
       const code = byId("joinRoomCode").value.trim().toUpperCase();
       byId("createMsg").textContent = "";
@@ -413,6 +463,111 @@
       }
     }
 
+    function formatTime(isoStr) {
+      if (!isoStr) return "-";
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "-";
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return hh + ":" + mm;
+      } catch (e) {
+        return "-";
+      }
+    }
+
+    function renderMonitoring(works, evals) {
+      const workCount = works.length;
+      const evalCount = evals.length;
+      const avgEval = workCount > 0 ? (evalCount / workCount).toFixed(1) : "0.0";
+      const expectedTotal = workCount * workCount;
+      const rate = expectedTotal > 0 ? Math.min(100, Math.round((evalCount / expectedTotal) * 100)) : 0;
+
+      byId("statWorks").textContent = workCount + "편";
+      byId("statEvals").textContent = evalCount + "건";
+      byId("statAvg").textContent = avgEval + "명";
+      byId("statRate").textContent = rate + "%";
+
+      // 1. 제출 완료 학생 명단 표 (학년-반-번호 순 정렬)
+      const tableWrap = byId("submitterTableWrap");
+      tableWrap.innerHTML = "";
+      if (!workCount) {
+        tableWrap.appendChild(makeEl("div", "item-box sub center", "아직 제출한 학생이 없습니다."));
+      } else {
+        const sorted = works.slice().sort(function(a, b) {
+          const ga = Number(a.grade) || 0, gb = Number(b.grade) || 0;
+          if (ga !== gb) return ga - gb;
+          const ca = Number(a.classNum) || 0, cb = Number(b.classNum) || 0;
+          if (ca !== cb) return ca - cb;
+          const na = Number(a.studentNum) || 0, nb = Number(b.studentNum) || 0;
+          return na - nb;
+        });
+
+        const tbl = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["학년/반/번호", "이름", "작품 제목", "제출시각"].forEach(function(h) {
+          headRow.appendChild(makeEl("th", "", h));
+        });
+        thead.appendChild(headRow);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        sorted.forEach(function(w) {
+          const tr = document.createElement("tr");
+          tr.appendChild(makeEl("td", "", w.grade + "-" + w.classNum + "-" + w.studentNum));
+          const nameTd = makeEl("td", "green", w.author);
+          nameTd.style.fontWeight = "bold";
+          tr.appendChild(nameTd);
+          tr.appendChild(makeEl("td", "", w.title));
+          tr.appendChild(makeEl("td", "", formatTime(w.createdAt)));
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        tableWrap.appendChild(tbl);
+      }
+
+      // 2. 작품별 심사 완료 인원 현황
+      const statusList = byId("evalStatusList");
+      statusList.innerHTML = "";
+      if (!workCount) {
+        statusList.appendChild(makeEl("div", "item-box sub center", "출품된 작품이 없습니다."));
+      } else {
+        works.forEach(function(w, idx) {
+          const cnt = evals.filter(function(e) { return e.workId === w.id; }).length;
+          const pct = workCount > 0 ? Math.min(100, Math.round((cnt / workCount) * 100)) : 0;
+
+          const box = makeEl("div", "item-box");
+          box.style.padding = "10px 12px";
+          box.style.marginBottom = "8px";
+
+          const top = makeEl("div", "row");
+          const left = makeEl("span", "", (idx + 1) + "호 (" + w.author + ") - " + w.title);
+          left.style.fontSize = "13px";
+          left.style.fontWeight = "bold";
+
+          const right = makeEl("span", cnt >= workCount ? "green" : "gold", cnt + " / " + workCount + "명 완료");
+          right.style.fontSize = "12px";
+          right.style.fontWeight = "bold";
+
+          top.appendChild(left);
+          top.appendChild(right);
+          box.appendChild(top);
+
+          const barBg = makeEl("div", "bar-bg");
+          const barFill = makeEl("div", "bar-fill");
+          barFill.style.width = pct + "%";
+          if (cnt < workCount) {
+            barFill.style.background = "#f59e0b";
+          }
+          barBg.appendChild(barFill);
+          box.appendChild(barBg);
+
+          statusList.appendChild(box);
+        });
+      }
+    }
+
     function renderDashboard() {
       const st = dataCache.settings || {};
       const works = dataCache.works || [];
@@ -426,6 +581,8 @@
       [1, 2, 3].forEach(function(p) {
         byId("pBtn" + p).classList.toggle("active", phase === p);
       });
+
+      renderMonitoring(works, evals);
 
       const rankBox = byId("teacherRankList");
       rankBox.innerHTML = "";
