@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
     .center { text-align: center; }
     .hidden { display: none !important; }
@@ -16,6 +16,7 @@
     .sky { color: #38bdf8; }
     .green { color: #34d399; }
     .purple { color: #c084fc; }
+    .red { color: #f87171; }
     .sub { color: #94a3b8; font-size: 14px; margin-bottom: 14px; line-height: 1.5; }
     input {
       width: 100%; padding: 12px; margin-bottom: 10px;
@@ -43,6 +44,14 @@
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { display: inline-block; background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; }
+    .pill-miss {
+      display: inline-block; background: #450a0a; border: 1px solid #991b1b; color: #fca5a5;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; margin: 2px 4px 2px 0;
+    }
+    .pill-ok {
+      display: inline-block; background: #064e3b; border: 1px solid #065f46; color: #6ee7b7;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; margin: 2px 4px 2px 0;
+    }
     .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; text-align: center; }
     .stat-num { font-size: 24px; font-weight: bold; margin-top: 4px; }
     .item-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
@@ -50,10 +59,10 @@
     .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #475569; }
     .msg { color: #f87171; font-size: 13px; margin-top: 10px; font-weight: bold; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
-    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; }
+    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; vertical-align: top; }
     th { background: #0f172a; color: #94a3b8; font-weight: bold; }
     td { background: #162032; }
-    .bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-bg { width: 100%; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
     .bar-fill { height: 100%; background: #34d399; transition: width 0.3s ease; }
     .viewer-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
@@ -81,7 +90,6 @@
       </div>
 
       <div class="grid2">
-        <!-- 1. 새로 생성하는 부분 -->
         <div class="card" style="border-top: 4px solid #f59e0b;">
           <span class="badge" style="background:#451a03; color:#fde68a; margin-bottom:8px;">NEW STAGE</span>
           <h2 class="gold">새 무대 개설하기</h2>
@@ -100,7 +108,6 @@
           <p id="createMsg" class="msg"></p>
         </div>
 
-        <!-- 2. 기존 무대 들어가는 부분 -->
         <div class="card" style="border-top: 4px solid #0284c7; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <span class="badge" style="background:#0c4a6e; color:#bae6fd; margin-bottom:8px;">EXISTING STAGE</span>
@@ -144,13 +151,13 @@
         </div>
       </div>
 
-      <!-- 참가자 제출 및 평가 완료 현황 섹션 -->
+      <!-- 참가자 제출 및 미평가자 추적 섹션 -->
       <div class="card" style="border-top: 4px solid #34d399;">
         <div class="row" style="margin-bottom:10px;">
-          <h3 class="green" style="margin:0;">참가자 제출 및 심사 완료 현황</h3>
+          <h3 class="green" style="margin:0;">참가자 제출 및 미평가자 실시간 추적</h3>
           <span class="badge" style="background:#064e3b; color:#6ee7b7;">4초마다 자동 갱신</span>
         </div>
-        <p class="sub">출품한 학생 명단과 각 작품에 몇 명이 심사를 마쳤는지 실시간으로 확인합니다.</p>
+        <p class="sub">출품한 학생 명단과, 각 학생이 누구의 작품을 아직 평가하지 않았는지 교차 확인합니다.</p>
 
         <!-- 4칸 요약 지표 -->
         <div class="grid4" style="margin-bottom: 16px;">
@@ -172,18 +179,16 @@
           </div>
         </div>
 
-        <div class="grid2">
-          <!-- 왼쪽: 제출 완료 명단 (출석부 대조용) -->
-          <div>
-            <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:14px;">제출 완료 학생 명단 (학년-반-번호순)</h4>
-            <div id="submitterTableWrap"></div>
-          </div>
+        <!-- 1. 학생별 심사 완료 및 미평가 작품 추적 -->
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">1) 학생별 심사 진행 현황 (누구 거를 아직 평가 안 했는지 확인)</h4>
+          <div id="studentAuditWrap"></div>
+        </div>
 
-          <!-- 오른쪽: 작품별 심사 진행 현황 -->
-          <div>
-            <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:14px;">작품별 심사 완료 인원 현황</h4>
-            <div id="evalStatusList"></div>
-          </div>
+        <!-- 2. 작품별 미평가자 추적 -->
+        <div>
+          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">2) 작품별 평가 완료 및 미평가 학생 명단</h4>
+          <div id="workAuditWrap"></div>
         </div>
       </div>
 
@@ -463,24 +468,59 @@
       }
     }
 
-    function formatTime(isoStr) {
-      if (!isoStr) return "-";
-      try {
-        const d = new Date(isoStr);
-        if (isNaN(d.getTime())) return "-";
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        return hh + ":" + mm;
-      } catch (e) {
-        return "-";
-      }
+    function normalizeTag(str) {
+      return String(str || "").replace(/\s+/g, "").trim();
+    }
+
+    function workStudentTag(w) {
+      return w.grade + "-" + w.classNum + "-" + w.studentNum + " " + w.author;
     }
 
     function renderMonitoring(works, evals) {
       const workCount = works.length;
       const evalCount = evals.length;
       const avgEval = workCount > 0 ? (evalCount / workCount).toFixed(1) : "0.0";
-      const expectedTotal = workCount * workCount;
+
+      // 전체 참가자 명단 수집 (출품자 + 심사만 참여한 학생 합집합)
+      const participantMap = {};
+      works.forEach(function(w) {
+        const label = workStudentTag(w);
+        const key = normalizeTag(label);
+        participantMap[key] = {
+          key: key,
+          label: label,
+          grade: Number(w.grade) || 0,
+          classNum: Number(w.classNum) || 0,
+          studentNum: Number(w.studentNum) || 0,
+          submitted: true,
+          workTitle: w.title
+        };
+      });
+      evals.forEach(function(e) {
+        if (!e.evaluator) return;
+        const key = normalizeTag(e.evaluator);
+        if (!participantMap[key]) {
+          participantMap[key] = {
+            key: key,
+            label: e.evaluator,
+            grade: 99,
+            classNum: 99,
+            studentNum: 999,
+            submitted: false,
+            workTitle: "(미출품)"
+          };
+        }
+      });
+
+      const participants = Object.values(participantMap).sort(function(a, b) {
+        if (a.grade !== b.grade) return a.grade - b.grade;
+        if (a.classNum !== b.classNum) return a.classNum - b.classNum;
+        if (a.studentNum !== b.studentNum) return a.studentNum - b.studentNum;
+        return a.label.localeCompare(b.label);
+      });
+
+      const totalParticipants = participants.length;
+      const expectedTotal = totalParticipants * workCount;
       const rate = expectedTotal > 0 ? Math.min(100, Math.round((evalCount / expectedTotal) * 100)) : 0;
 
       byId("statWorks").textContent = workCount + "편";
@@ -488,65 +528,98 @@
       byId("statAvg").textContent = avgEval + "명";
       byId("statRate").textContent = rate + "%";
 
-      // 1. 제출 완료 학생 명단 표 (학년-반-번호 순 정렬)
-      const tableWrap = byId("submitterTableWrap");
-      tableWrap.innerHTML = "";
-      if (!workCount) {
-        tableWrap.appendChild(makeEl("div", "item-box sub center", "아직 제출한 학생이 없습니다."));
+      // 1. 학생별 심사 진행 현황 표 (누구 거를 아직 평가 안 했는지)
+      const stuWrap = byId("studentAuditWrap");
+      stuWrap.innerHTML = "";
+      if (!participants.length) {
+        stuWrap.appendChild(makeEl("div", "item-box sub center", "아직 출품하거나 평가에 참여한 학생이 없습니다."));
       } else {
-        const sorted = works.slice().sort(function(a, b) {
-          const ga = Number(a.grade) || 0, gb = Number(b.grade) || 0;
-          if (ga !== gb) return ga - gb;
-          const ca = Number(a.classNum) || 0, cb = Number(b.classNum) || 0;
-          if (ca !== cb) return ca - cb;
-          const na = Number(a.studentNum) || 0, nb = Number(b.studentNum) || 0;
-          return na - nb;
-        });
-
         const tbl = document.createElement("table");
         const thead = document.createElement("thead");
-        const headRow = document.createElement("tr");
-        ["학년/반/번호", "이름", "작품 제목", "제출시각"].forEach(function(h) {
-          headRow.appendChild(makeEl("th", "", h));
+        const hr = document.createElement("tr");
+        ["참가자 (학년-반-번호 이름)", "출품 여부", "평가 완료", "아직 평가 안 한 작품 (작성자)"].forEach(function(h) {
+          hr.appendChild(makeEl("th", "", h));
         });
-        thead.appendChild(headRow);
+        thead.appendChild(hr);
         tbl.appendChild(thead);
 
         const tbody = document.createElement("tbody");
-        sorted.forEach(function(w) {
+        participants.forEach(function(p) {
           const tr = document.createElement("tr");
-          tr.appendChild(makeEl("td", "", w.grade + "-" + w.classNum + "-" + w.studentNum));
-          const nameTd = makeEl("td", "green", w.author);
-          nameTd.style.fontWeight = "bold";
-          tr.appendChild(nameTd);
-          tr.appendChild(makeEl("td", "", w.title));
-          tr.appendChild(makeEl("td", "", formatTime(w.createdAt)));
+
+          const tdName = makeEl("td", "", p.label);
+          tdName.style.fontWeight = "bold";
+          tr.appendChild(tdName);
+
+          const tdSub = makeEl("td", p.submitted ? "green" : "red", p.submitted ? "출품 완료" : "미출품");
+          tdSub.style.fontWeight = "bold";
+          tr.appendChild(tdSub);
+
+          // 이 학생이 평가 완료한 workId 집합
+          const doneWorkIds = new Set();
+          evals.forEach(function(e) {
+            if (e.evaluator && normalizeTag(e.evaluator) === p.key) {
+              doneWorkIds.add(e.workId);
+            }
+          });
+
+          const missingWorks = works.filter(function(w) {
+            return !doneWorkIds.has(w.id);
+          });
+
+          const doneCnt = works.length - missingWorks.length;
+          const tdCnt = makeEl("td", missingWorks.length === 0 && works.length > 0 ? "green" : "gold", doneCnt + " / " + works.length + "편");
+          tdCnt.style.fontWeight = "bold";
+          tr.appendChild(tdCnt);
+
+          const tdMiss = document.createElement("td");
+          if (works.length === 0) {
+            tdMiss.textContent = "-";
+          } else if (missingWorks.length === 0) {
+            tdMiss.appendChild(makeEl("span", "pill-ok", "전체 평가 완료"));
+          } else {
+            missingWorks.forEach(function(mw, wIdx) {
+              const label = (works.indexOf(mw) + 1) + "호 " + mw.author + " (" + mw.title + ")";
+              tdMiss.appendChild(makeEl("span", "pill-miss", label));
+            });
+          }
+          tr.appendChild(tdMiss);
           tbody.appendChild(tr);
         });
         tbl.appendChild(tbody);
-        tableWrap.appendChild(tbl);
+        stuWrap.appendChild(tbl);
       }
 
-      // 2. 작품별 심사 완료 인원 현황
-      const statusList = byId("evalStatusList");
-      statusList.innerHTML = "";
+      // 2. 작품별 평가 완료 및 미평가 학생 명단
+      const workWrap = byId("workAuditWrap");
+      workWrap.innerHTML = "";
       if (!workCount) {
-        statusList.appendChild(makeEl("div", "item-box sub center", "출품된 작품이 없습니다."));
+        workWrap.appendChild(makeEl("div", "item-box sub center", "출품된 작품이 없습니다."));
       } else {
         works.forEach(function(w, idx) {
-          const cnt = evals.filter(function(e) { return e.workId === w.id; }).length;
-          const pct = workCount > 0 ? Math.min(100, Math.round((cnt / workCount) * 100)) : 0;
+          const wEvals = evals.filter(function(e) { return e.workId === w.id; });
+          const evaluatedKeys = new Set();
+          wEvals.forEach(function(e) {
+            if (e.evaluator) evaluatedKeys.add(normalizeTag(e.evaluator));
+          });
+
+          const missingStudents = participants.filter(function(p) {
+            return !evaluatedKeys.has(p.key);
+          });
+
+          const cnt = wEvals.length;
+          const pct = totalParticipants > 0 ? Math.min(100, Math.round((cnt / totalParticipants) * 100)) : 0;
 
           const box = makeEl("div", "item-box");
-          box.style.padding = "10px 12px";
+          box.style.padding = "12px 14px";
           box.style.marginBottom = "8px";
 
           const top = makeEl("div", "row");
-          const left = makeEl("span", "", (idx + 1) + "호 (" + w.author + ") - " + w.title);
-          left.style.fontSize = "13px";
+          const left = makeEl("div", "", "복면작가 " + (idx + 1) + "호 [" + w.author + "] - " + w.title);
           left.style.fontWeight = "bold";
+          left.style.fontSize = "14px";
 
-          const right = makeEl("span", cnt >= workCount ? "green" : "gold", cnt + " / " + workCount + "명 완료");
+          const right = makeEl("span", missingStudents.length === 0 && totalParticipants > 0 ? "green" : "gold", cnt + " / " + totalParticipants + "명 평가 완료");
           right.style.fontSize = "12px";
           right.style.fontWeight = "bold";
 
@@ -557,13 +630,28 @@
           const barBg = makeEl("div", "bar-bg");
           const barFill = makeEl("div", "bar-fill");
           barFill.style.width = pct + "%";
-          if (cnt < workCount) {
+          if (missingStudents.length > 0) {
             barFill.style.background = "#f59e0b";
           }
           barBg.appendChild(barFill);
           box.appendChild(barBg);
 
-          statusList.appendChild(box);
+          const missRow = document.createElement("div");
+          missRow.style.marginTop = "8px";
+          if (totalParticipants === 0) {
+            missRow.appendChild(makeEl("span", "sub", "참가자 없음"));
+          } else if (missingStudents.length === 0) {
+            missRow.appendChild(makeEl("span", "pill-ok", "모든 참가자가 평가를 완료했습니다"));
+          } else {
+            const lbl = makeEl("span", "sub", "미평가자 (" + missingStudents.length + "명): ");
+            lbl.style.fontSize = "12px";
+            missRow.appendChild(lbl);
+            missingStudents.forEach(function(ms) {
+              missRow.appendChild(makeEl("span", "pill-miss", ms.label));
+            });
+          }
+          box.appendChild(missRow);
+          workWrap.appendChild(box);
         });
       }
     }
