@@ -157,7 +157,7 @@
           <h3 class="green" style="margin:0;">참가자 제출 및 미평가자 실시간 추적</h3>
           <span class="badge" style="background:#064e3b; color:#6ee7b7;">4초마다 자동 갱신</span>
         </div>
-        <p class="sub">출품한 학생 명단과, 각 학생이 누구의 작품을 아직 평가하지 않았는지 교차 확인합니다.</p>
+        <p class="sub">출품한 학생 명단과, 각 학생이 본인 작품을 제외한 나머지 작품 중 누구 거를 아직 평가하지 않았는지 확인합니다.</p>
 
         <!-- 4칸 요약 지표 -->
         <div class="grid4" style="margin-bottom: 16px;">
@@ -181,13 +181,13 @@
 
         <!-- 1. 학생별 심사 완료 및 미평가 작품 추적 -->
         <div style="margin-bottom: 20px;">
-          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">1) 학생별 심사 진행 현황 (누구 거를 아직 평가 안 했는지 확인)</h4>
+          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">1) 학생별 심사 진행 현황 (본인 작품 제외)</h4>
           <div id="studentAuditWrap"></div>
         </div>
 
         <!-- 2. 작품별 미평가자 추적 -->
         <div>
-          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">2) 작품별 평가 완료 및 미평가 학생 명단</h4>
+          <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">2) 작품별 평가 완료 및 미평가 학생 명단 (작성자 본인 제외)</h4>
           <div id="workAuditWrap"></div>
         </div>
       </div>
@@ -469,11 +469,19 @@
     }
 
     function normalizeTag(str) {
-      return String(str || "").replace(/\s+/g, "").trim();
+      return String(str || "")
+        .replace(/학년|반|번/g, "")
+        .replace(/\s+/g, "")
+        .replace(/(^|-)0+(\d)/g, "$1$2")
+        .trim();
     }
 
     function workStudentTag(w) {
       return w.grade + "-" + w.classNum + "-" + w.studentNum + " " + w.author;
+    }
+
+    function isAuthorOfWork(participantKey, work) {
+      return participantKey === normalizeTag(workStudentTag(work));
     }
 
     function renderMonitoring(works, evals) {
@@ -519,16 +527,31 @@
         return a.label.localeCompare(b.label);
       });
 
-      const totalParticipants = participants.length;
-      const expectedTotal = totalParticipants * workCount;
-      const rate = expectedTotal > 0 ? Math.min(100, Math.round((evalCount / expectedTotal) * 100)) : 0;
+      // 본인 작품을 제외한 기대 평가 총 건수 계산
+      let expectedTotal = 0;
+      let totalDoneAcrossParticipants = 0;
+      participants.forEach(function(p) {
+        const targetWorks = works.filter(function(w) { return !isAuthorOfWork(p.key, w); });
+        expectedTotal += targetWorks.length;
+        const doneWorkIds = new Set();
+        evals.forEach(function(e) {
+          if (e.evaluator && normalizeTag(e.evaluator) === p.key) {
+            doneWorkIds.add(e.workId);
+          }
+        });
+        targetWorks.forEach(function(w) {
+          if (doneWorkIds.has(w.id)) totalDoneAcrossParticipants += 1;
+        });
+      });
+
+      const rate = expectedTotal > 0 ? Math.min(100, Math.round((totalDoneAcrossParticipants / expectedTotal) * 100)) : 0;
 
       byId("statWorks").textContent = workCount + "편";
       byId("statEvals").textContent = evalCount + "건";
       byId("statAvg").textContent = avgEval + "명";
       byId("statRate").textContent = rate + "%";
 
-      // 1. 학생별 심사 진행 현황 표 (누구 거를 아직 평가 안 했는지)
+      // 1. 학생별 심사 진행 현황 표 (본인 작품 제외)
       const stuWrap = byId("studentAuditWrap");
       stuWrap.innerHTML = "";
       if (!participants.length) {
@@ -555,7 +578,7 @@
           tdSub.style.fontWeight = "bold";
           tr.appendChild(tdSub);
 
-          // 이 학생이 평가 완료한 workId 집합
+          const targetWorks = works.filter(function(w) { return !isAuthorOfWork(p.key, w); });
           const doneWorkIds = new Set();
           evals.forEach(function(e) {
             if (e.evaluator && normalizeTag(e.evaluator) === p.key) {
@@ -563,22 +586,22 @@
             }
           });
 
-          const missingWorks = works.filter(function(w) {
+          const missingWorks = targetWorks.filter(function(w) {
             return !doneWorkIds.has(w.id);
           });
 
-          const doneCnt = works.length - missingWorks.length;
-          const tdCnt = makeEl("td", missingWorks.length === 0 && works.length > 0 ? "green" : "gold", doneCnt + " / " + works.length + "편");
+          const doneCnt = targetWorks.length - missingWorks.length;
+          const tdCnt = makeEl("td", missingWorks.length === 0 && targetWorks.length > 0 ? "green" : "gold", doneCnt + " / " + targetWorks.length + "편");
           tdCnt.style.fontWeight = "bold";
           tr.appendChild(tdCnt);
 
           const tdMiss = document.createElement("td");
-          if (works.length === 0) {
+          if (targetWorks.length === 0) {
             tdMiss.textContent = "-";
           } else if (missingWorks.length === 0) {
             tdMiss.appendChild(makeEl("span", "pill-ok", "전체 평가 완료"));
           } else {
-            missingWorks.forEach(function(mw, wIdx) {
+            missingWorks.forEach(function(mw) {
               const label = (works.indexOf(mw) + 1) + "호 " + mw.author + " (" + mw.title + ")";
               tdMiss.appendChild(makeEl("span", "pill-miss", label));
             });
@@ -590,7 +613,7 @@
         stuWrap.appendChild(tbl);
       }
 
-      // 2. 작품별 평가 완료 및 미평가 학생 명단
+      // 2. 작품별 평가 완료 및 미평가 학생 명단 (작성자 본인 제외)
       const workWrap = byId("workAuditWrap");
       workWrap.innerHTML = "";
       if (!workCount) {
@@ -603,12 +626,15 @@
             if (e.evaluator) evaluatedKeys.add(normalizeTag(e.evaluator));
           });
 
-          const missingStudents = participants.filter(function(p) {
+          const targetStudents = participants.filter(function(p) {
+            return !isAuthorOfWork(p.key, w);
+          });
+          const missingStudents = targetStudents.filter(function(p) {
             return !evaluatedKeys.has(p.key);
           });
 
-          const cnt = wEvals.length;
-          const pct = totalParticipants > 0 ? Math.min(100, Math.round((cnt / totalParticipants) * 100)) : 0;
+          const doneCount = targetStudents.length - missingStudents.length;
+          const pct = targetStudents.length > 0 ? Math.min(100, Math.round((doneCount / targetStudents.length) * 100)) : 0;
 
           const box = makeEl("div", "item-box");
           box.style.padding = "12px 14px";
@@ -619,7 +645,7 @@
           left.style.fontWeight = "bold";
           left.style.fontSize = "14px";
 
-          const right = makeEl("span", missingStudents.length === 0 && totalParticipants > 0 ? "green" : "gold", cnt + " / " + totalParticipants + "명 평가 완료");
+          const right = makeEl("span", missingStudents.length === 0 && targetStudents.length > 0 ? "green" : "gold", doneCount + " / " + targetStudents.length + "명 평가 완료");
           right.style.fontSize = "12px";
           right.style.fontWeight = "bold";
 
@@ -638,10 +664,10 @@
 
           const missRow = document.createElement("div");
           missRow.style.marginTop = "8px";
-          if (totalParticipants === 0) {
-            missRow.appendChild(makeEl("span", "sub", "참가자 없음"));
+          if (targetStudents.length === 0) {
+            missRow.appendChild(makeEl("span", "sub", "평가 대상 참가자 없음"));
           } else if (missingStudents.length === 0) {
-            missRow.appendChild(makeEl("span", "pill-ok", "모든 참가자가 평가를 완료했습니다"));
+            missRow.appendChild(makeEl("span", "pill-ok", "모든 대상 참가자가 평가를 완료했습니다"));
           } else {
             const lbl = makeEl("span", "sub", "미평가자 (" + missingStudents.length + "명): ");
             lbl.style.fontSize = "12px";
