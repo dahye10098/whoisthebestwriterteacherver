@@ -39,9 +39,7 @@
       padding: 16px 12px; border: 2px solid #334155; background: #0f172a;
       color: #cbd5e1; text-align: center; border-radius: 10px; font-size: 15px;
     }
-    .phase-btn.active {
-      border-color: #fbbf24; background: #451a03; color: #fde68a;
-    }
+    .phase-btn.active { border-color: #fbbf24; background: #451a03; color: #fde68a; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { display: inline-block; background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; }
     .pill-miss {
@@ -56,7 +54,21 @@
     .stat-num { font-size: 24px; font-weight: bold; margin-top: 4px; }
     .item-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
     .content-box { background: #1e293b; padding: 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; margin-top: 8px; font-size: 14px; color: #e2e8f0; }
-    .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #475569; }
+    .thumb-img { max-width: 100%; max-height: 220px; border-radius: 8px; display: block; margin: 0 auto; cursor: zoom-in; border: 1px solid #475569; }
+    .slider-wrap { position: relative; margin-top: 8px; }
+    .slider-stage { position: relative; display: flex; align-items: center; justify-content: center; background: #020617; border-radius: 8px; padding: 8px 44px; min-height: 140px; border: 1px solid #334155; }
+    .nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      background: rgba(30, 41, 59, 0.92); color: #fbbf24; border: 1px solid #475569;
+      font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+    .nav-prev { left: 6px; }
+    .nav-next { right: 6px; }
+    .slider-count {
+      display: inline-block; margin-top: 6px; background: #312e81; color: #e0e7ff;
+      padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: bold;
+    }
     .msg { color: #f87171; font-size: 13px; margin-top: 10px; font-weight: bold; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -68,14 +80,13 @@
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
     }
-    .viewer-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .viewer-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
     .viewer-stage { width: 100%; height: 80vh; overflow: auto; display: flex; align-items: center; justify-content: center; }
     .viewer-stage img { transition: transform 0.15s ease; max-width: 92vw; max-height: 78vh; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- 교사 시작 화면: 새 무대 생성 / 기존 무대 입장 분리 -->
     <div id="loginView" style="margin-top: 24px;">
       <div class="card center" style="padding: 28px 20px;">
         <svg width="80" height="58" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto 10px auto; display: block;">
@@ -126,7 +137,6 @@
       </div>
     </div>
 
-    <!-- 교사 대시보드 -->
     <div id="dashView" class="hidden">
       <div class="card row">
         <div>
@@ -140,7 +150,6 @@
         </div>
       </div>
 
-      <!-- 진행 단계 컨트롤 -->
       <div class="card">
         <h3 class="gold">무대 진행 단계 제어</h3>
         <p class="sub">버튼을 누르면 학생 화면이 3초 이내에 자동으로 해당 단계로 이동합니다.</p>
@@ -151,7 +160,6 @@
         </div>
       </div>
 
-      <!-- 참가자 제출 및 미평가자 추적 섹션 -->
       <div class="card" style="border-top: 4px solid #34d399;">
         <div class="row" style="margin-bottom:10px;">
           <h3 class="green" style="margin:0;">참가자 제출 및 미평가자 실시간 추적</h3>
@@ -159,7 +167,6 @@
         </div>
         <p class="sub">출품한 학생 명단과, 각 학생이 본인 작품을 제외한 나머지 작품 중 누구 거를 아직 평가하지 않았는지 확인합니다.</p>
 
-        <!-- 4칸 요약 지표 -->
         <div class="grid4" style="margin-bottom: 16px;">
           <div class="stat-box">
             <div style="font-size:12px; color:#94a3b8;">출품 완료 작품</div>
@@ -179,20 +186,17 @@
           </div>
         </div>
 
-        <!-- 1. 학생별 심사 완료 및 미평가 작품 추적 -->
         <div style="margin-bottom: 20px;">
           <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">1) 학생별 심사 진행 현황 (본인 작품 제외)</h4>
           <div id="studentAuditWrap"></div>
         </div>
 
-        <!-- 2. 작품별 미평가자 추적 -->
         <div>
           <h4 style="margin:0 0 6px 0; color:#e2e8f0; font-size:15px;">2) 작품별 평가 완료 및 미평가 학생 명단 (작성자 본인 제외)</h4>
           <div id="workAuditWrap"></div>
         </div>
       </div>
 
-      <!-- 대회 정보 및 심사 기준 설정 -->
       <div class="card">
         <h3 class="sky">대회 주제 및 심사 기준 수정</h3>
         <div class="grid2">
@@ -214,7 +218,6 @@
         <button type="button" id="saveSettingsBtn" class="btn-sky">설정 저장하기</button>
       </div>
 
-      <!-- 실시간 순위 및 집계 -->
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
           <h3 class="gold" style="margin:0;">실시간 심사 집계 및 전체 순위</h3>
@@ -224,7 +227,6 @@
         <div id="teacherRankList"></div>
       </div>
 
-      <!-- 출품작 목록 및 관리 -->
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
           <h3 class="green" style="margin:0;">출품작 본문 및 사진 관리</h3>
@@ -235,9 +237,11 @@
     </div>
   </div>
 
-  <!-- 이미지 확대/축소 뷰어 -->
   <div id="imgViewer" class="viewer-overlay hidden">
     <div class="viewer-bar">
+      <button type="button" id="vPrevBtn" class="btn-sub hidden">◀ 이전 장</button>
+      <span id="vPageBadge" class="badge hidden">1 / 1</span>
+      <button type="button" id="vNextBtn" class="btn-sub hidden">다음 장 ▶</button>
       <button type="button" id="zoomOutBtn" class="btn-sub">축소 (-)</button>
       <button type="button" id="zoomResetBtn" class="btn-sub">원래 크기</button>
       <button type="button" id="zoomInBtn" class="btn-sub">확대 (+)</button>
@@ -256,6 +260,9 @@
     let dataCache = null;
     let pollTimer = null;
     let zoomLevel = 1;
+    let slideIdxMap = {};
+    let viewerList = [];
+    let viewerIdx = 0;
 
     function byId(id) {
       return document.getElementById(id);
@@ -268,19 +275,109 @@
       return el;
     }
 
-    function openViewer(src) {
-      if (!src) return;
+    function parseImages(imageData) {
+      if (!imageData) return [];
+      const raw = String(imageData).trim();
+      if (!raw) return [];
+      if (raw.charAt(0) === "[") {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr.filter(Boolean);
+        } catch (e) {}
+      }
+      return [raw];
+    }
+
+    function openViewer(imgs, startIdx) {
+      const list = Array.isArray(imgs) ? imgs : (imgs ? [imgs] : []);
+      if (!list.length) return;
+      viewerList = list;
+      viewerIdx = Math.max(0, Math.min(list.length - 1, startIdx || 0));
+      updateViewerDisplay();
+      byId("imgViewer").classList.remove("hidden");
+    }
+
+    function updateViewerDisplay() {
       zoomLevel = 1;
       const vImg = byId("viewerImg");
-      vImg.src = src;
+      vImg.src = viewerList[viewerIdx];
       vImg.style.transform = "scale(1)";
-      byId("imgViewer").classList.remove("hidden");
+
+      const multi = viewerList.length > 1;
+      byId("vPrevBtn").classList.toggle("hidden", !multi);
+      byId("vNextBtn").classList.toggle("hidden", !multi);
+      byId("vPageBadge").classList.toggle("hidden", !multi);
+      if (multi) {
+        byId("vPageBadge").textContent = (viewerIdx + 1) + " / " + viewerList.length;
+      }
     }
 
     function applyZoom(delta) {
       if (delta === 0) zoomLevel = 1;
       else zoomLevel = Math.min(4, Math.max(0.5, zoomLevel + delta));
       byId("viewerImg").style.transform = "scale(" + zoomLevel + ")";
+    }
+
+    function appendImageBlock(parent, imageData, keyId) {
+      const imgs = parseImages(imageData);
+      if (!imgs.length) return;
+
+      if (imgs.length === 1) {
+        const img = makeEl("img", "thumb-img");
+        img.src = imgs[0];
+        img.alt = "작품 사진";
+        img.style.marginTop = "8px";
+        img.addEventListener("click", function() { openViewer(imgs, 0); });
+        parent.appendChild(img);
+        return;
+      }
+
+      const mapKey = keyId || "default";
+      if (slideIdxMap[mapKey] === undefined || slideIdxMap[mapKey] >= imgs.length) {
+        slideIdxMap[mapKey] = 0;
+      }
+
+      const wrap = makeEl("div", "slider-wrap");
+      const stage = makeEl("div", "slider-stage");
+
+      const prevBtn = makeEl("button", "nav-btn nav-prev", "◀");
+      prevBtn.type = "button";
+
+      const img = makeEl("img", "thumb-img");
+      img.src = imgs[slideIdxMap[mapKey]];
+      img.alt = "작품 사진";
+
+      const nextBtn = makeEl("button", "nav-btn nav-next", "▶");
+      nextBtn.type = "button";
+
+      const meta = makeEl("div", "center");
+      const countBadge = makeEl("span", "slider-count", (slideIdxMap[mapKey] + 1) + " / " + imgs.length + " 쪽");
+
+      function syncSlide() {
+        const cur = slideIdxMap[mapKey];
+        img.src = imgs[cur];
+        countBadge.textContent = (cur + 1) + " / " + imgs.length + " 쪽";
+      }
+
+      prevBtn.addEventListener("click", function() {
+        slideIdxMap[mapKey] = (slideIdxMap[mapKey] - 1 + imgs.length) % imgs.length;
+        syncSlide();
+      });
+      nextBtn.addEventListener("click", function() {
+        slideIdxMap[mapKey] = (slideIdxMap[mapKey] + 1) % imgs.length;
+        syncSlide();
+      });
+      img.addEventListener("click", function() {
+        openViewer(imgs, slideIdxMap[mapKey]);
+      });
+
+      stage.appendChild(prevBtn);
+      stage.appendChild(img);
+      stage.appendChild(nextBtn);
+      meta.appendChild(countBadge);
+      wrap.appendChild(stage);
+      wrap.appendChild(meta);
+      parent.appendChild(wrap);
     }
 
     function startPolling() {
@@ -489,7 +586,6 @@
       const evalCount = evals.length;
       const avgEval = workCount > 0 ? (evalCount / workCount).toFixed(1) : "0.0";
 
-      // 전체 참가자 명단 수집 (출품자 + 심사만 참여한 학생 합집합)
       const participantMap = {};
       works.forEach(function(w) {
         const label = workStudentTag(w);
@@ -527,7 +623,6 @@
         return a.label.localeCompare(b.label);
       });
 
-      // 본인 작품을 제외한 기대 평가 총 건수 계산
       let expectedTotal = 0;
       let totalDoneAcrossParticipants = 0;
       participants.forEach(function(p) {
@@ -551,7 +646,6 @@
       byId("statAvg").textContent = avgEval + "명";
       byId("statRate").textContent = rate + "%";
 
-      // 1. 학생별 심사 진행 현황 표 (본인 작품 제외)
       const stuWrap = byId("studentAuditWrap");
       stuWrap.innerHTML = "";
       if (!participants.length) {
@@ -569,7 +663,6 @@
         const tbody = document.createElement("tbody");
         participants.forEach(function(p) {
           const tr = document.createElement("tr");
-
           const tdName = makeEl("td", "", p.label);
           tdName.style.fontWeight = "bold";
           tr.appendChild(tdName);
@@ -586,10 +679,7 @@
             }
           });
 
-          const missingWorks = targetWorks.filter(function(w) {
-            return !doneWorkIds.has(w.id);
-          });
-
+          const missingWorks = targetWorks.filter(function(w) { return !doneWorkIds.has(w.id); });
           const doneCnt = targetWorks.length - missingWorks.length;
           const tdCnt = makeEl("td", missingWorks.length === 0 && targetWorks.length > 0 ? "green" : "gold", doneCnt + " / " + targetWorks.length + "편");
           tdCnt.style.fontWeight = "bold";
@@ -613,7 +703,6 @@
         stuWrap.appendChild(tbl);
       }
 
-      // 2. 작품별 평가 완료 및 미평가 학생 명단 (작성자 본인 제외)
       const workWrap = byId("workAuditWrap");
       workWrap.innerHTML = "";
       if (!workCount) {
@@ -626,13 +715,8 @@
             if (e.evaluator) evaluatedKeys.add(normalizeTag(e.evaluator));
           });
 
-          const targetStudents = participants.filter(function(p) {
-            return !isAuthorOfWork(p.key, w);
-          });
-          const missingStudents = targetStudents.filter(function(p) {
-            return !evaluatedKeys.has(p.key);
-          });
-
+          const targetStudents = participants.filter(function(p) { return !isAuthorOfWork(p.key, w); });
+          const missingStudents = targetStudents.filter(function(p) { return !evaluatedKeys.has(p.key); });
           const doneCount = targetStudents.length - missingStudents.length;
           const pct = targetStudents.length > 0 ? Math.min(100, Math.round((doneCount / targetStudents.length) * 100)) : 0;
 
@@ -656,9 +740,7 @@
           const barBg = makeEl("div", "bar-bg");
           const barFill = makeEl("div", "bar-fill");
           barFill.style.width = pct + "%";
-          if (missingStudents.length > 0) {
-            barFill.style.background = "#f59e0b";
-          }
+          if (missingStudents.length > 0) barFill.style.background = "#f59e0b";
           barBg.appendChild(barFill);
           box.appendChild(barBg);
 
@@ -716,9 +798,7 @@
 
         ranked.forEach(function(w, idx) {
           const box = makeEl("div", "item-box");
-          if (idx < 5) {
-            box.style.borderColor = "#f59e0b";
-          }
+          if (idx < 5) box.style.borderColor = "#f59e0b";
           const topLabel = idx < 5 ? "[TOP 5 공개] " : "[비공개] ";
           const headText = topLabel + (idx + 1) + "위 - " + w.grade + "학년 " + w.classNum + "반 " + w.studentNum + "번 " + w.author + " : " + w.title + " (총점 " + w.sum + "점 / " + w.cnt + "명 심사)";
           const head = makeEl("div", idx < 5 ? "gold" : "", headText);
@@ -766,13 +846,7 @@
           titleEl.style.marginTop = "8px";
           box.appendChild(titleEl);
 
-          if (w.imageData) {
-            const img = makeEl("img", "thumb-img");
-            img.src = w.imageData;
-            img.alt = "작품 사진";
-            img.addEventListener("click", function() { openViewer(w.imageData); });
-            box.appendChild(img);
-          }
+          appendImageBlock(box, w.imageData, "teacher_" + w.id);
 
           if (w.content) {
             box.appendChild(makeEl("div", "content-box", w.content));
@@ -801,6 +875,16 @@
     byId("pBtn3").addEventListener("click", function() { updateSettings(3); });
     byId("saveSettingsBtn").addEventListener("click", function() { updateSettings(); });
 
+    byId("vPrevBtn").addEventListener("click", function() {
+      if (viewerList.length <= 1) return;
+      viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
+      updateViewerDisplay();
+    });
+    byId("vNextBtn").addEventListener("click", function() {
+      if (viewerList.length <= 1) return;
+      viewerIdx = (viewerIdx + 1) % viewerList.length;
+      updateViewerDisplay();
+    });
     byId("zoomInBtn").addEventListener("click", function() { applyZoom(0.3); });
     byId("zoomOutBtn").addEventListener("click", function() { applyZoom(-0.3); });
     byId("zoomResetBtn").addEventListener("click", function() { applyZoom(0); });
